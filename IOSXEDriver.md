@@ -24,4 +24,30 @@ To handle this particular challenge we need only to understand two "interact" ev
 A simple way to handle this would be to create the `interact_events` input as follows:
 
 ```python
+interact_events = [
+    ('no username deleteme', 'This operation will remove all username related configurations with same name.Do you want to continue? [confirm]'),
+    ('', csr1000v(config)#,
+]
 ```
+
+The above `interact_events` can be passed to the `send_interactive` method with the extra `privilege_level` argument set to "configuration" so that scrapli executes this interactive event in config mode:
+
+```python
+interactive_output = conn.send_interactive(interact_events=interact_events, privilege_level="configuration")
+```
+
+If you don't know the exact prompt for the device, you could dynamically get it by using the `get_prompt` method while in configuration mode prior to creating the `interact_events`:
+
+```python
+conn.acquire_priv("configuration")
+config_prompt = conn.get_prompt()
+
+interact_events = [
+    ('no username horseinthesky', '[confirm]'),
+    ('', config_prompt),
+]
+
+interactive_output = conn.send_interactive(interact_events=interact_events, privilege_level="configuration")
+```
+
+*NOTE* There is no space between the "same name." and "Do you want" in the output from IOSXE devices I have tested against -- you may wish to simply match `[confirm]` instead of the entire prompt string in case this has been fixed on other versions of IOSXE!
